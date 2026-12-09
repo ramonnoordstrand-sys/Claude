@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amsterdam This Month</title>
-<meta name="claude:search" content="An events calendar for Amsterdam from 9 December 2026 to 9 January 2027: light festival, Christmas markets, restaurant openings and festive menus, club nights, concerts, ballet, museum exhibitions, football and New Year's Eve. Click a day in the month grid to see what is on, filter by category, search, and see long-running events on a timeline. Dark canal-night look with a lit skyline of gabled houses.">
+<meta name="claude:search" content="An events calendar for Amsterdam from 9 December 2026 to 9 January 2027: light festival, Christmas markets, restaurant openings and festive menus, club nights, concerts, ballet, museum exhibitions, football and New Year's Eve. Click a day in the month grid to see what is on, filter by category, search, and see long-running events on a timeline. Black and silver look with a lit skyline of gabled houses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: warm, festive, a local friend's winter guide — confident, not touristy.
    IDEA: a canal at night during the Light Festival — the calendar glows like lit windows.
    PICTURE: the month grid itself, cells lit by event dots, under a gabled skyline strip.
-   COLOUR and TYPE: canal-night ink #0c1a2b, lamp amber #f5b83d, Amsterdam red #e2231a; Fraunces + Inter.
+   COLOUR and TYPE: pure black ground, brushed-silver accents #c8ccd2, category colours only for data; Fraunces + Inter.
    LAYOUT: header + skyline, grid beside a "running all month" timeline, then filters and the day-by-day agenda. */
-:root{color-scheme:dark;--bg:#0c1a2b;--bg2:#12243a;--bg3:#1a3150;--ink:#eef2f7;--mute:#9fb0c6;--line:#24405f;--amber:#f5b83d;--red:#e2231a;
+:root{color-scheme:dark;--bg:#000;--bg2:#0e0e0f;--bg3:#1b1c1e;--ink:#f2f3f5;--mute:#9a9ea5;--line:#2a2b2e;--amber:#c8ccd2;--silver2:#8e939b;--red:#e2231a;
  --c-light:#f5b83d;--c-xmas:#ff5a4e;--c-music:#b79cff;--c-stage:#ff8fc8;--c-art:#6aa8ff;--c-sport:#9bd45f;--c-day:#e8e3d6;--c-food:#ff9f5a;--c-night:#35e0c8}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -23,14 +23,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
 .mute{color:var(--mute)}
-header.band{padding-bottom:0;background:linear-gradient(#081322,var(--bg))}
+header.band{padding-bottom:0;background:linear-gradient(#0d0d0e,var(--bg))}
 .lede{max-width:62ch;margin:10px 0 18px;color:var(--mute);font-size:17px}
 .kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:8px}
-.kpi b{display:block;font:700 28px/1 Fraunces,serif;color:var(--amber)}.kpi span{font-size:13px;color:var(--mute)}
+.kpi b{display:block;font:700 28px/1 Fraunces,serif;background:linear-gradient(180deg,#fff,#a9aeb5 60%,#e6e8eb);-webkit-background-clip:text;background-clip:text;color:transparent}.kpi span{font-size:13px;color:var(--mute)}
 .sky{display:block;width:100%;height:92px;margin-top:10px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel{background:linear-gradient(180deg,#141416,var(--bg2));box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border:1px solid var(--line);border-radius:14px;padding:18px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
 .day{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:64px;padding:6px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px;position:relative;transition:background .15s}
@@ -224,10 +224,10 @@ document.getElementById('kpis').innerHTML=[
  const sky=document.getElementById('sky');let x=0,i=0,out='';const rnd=n=>{let t=Math.sin(n*99.13)*43758.5;return t-Math.floor(t)};
  while(x<1200){const w=34+Math.floor(rnd(i)*26),h=46+Math.floor(rnd(i+7)*38),top=92-h,g=Math.floor(rnd(i+3)*3);
   const roof=g===0?`${x},${top} ${x+w/2},${top-14} ${x+w},${top}`:g===1?`${x+4},${top} ${x+4},${top-8} ${x+w/2-6},${top-8} ${x+w/2-6},${top-16} ${x+w/2+6},${top-16} ${x+w/2+6},${top-8} ${x+w-4},${top-8} ${x+w-4},${top}`:`${x+6},${top} ${x+w/2-4},${top-14} ${x+w/2+4},${top-14} ${x+w-6},${top}`;
-  out+=`<polygon points="${roof}" fill="#081322"/><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#081322"/><rect x="${x}" y="${top}" width="2" height="${h}" fill="#1d3554"/>`;
-  for(let r=0;r<3;r++)for(let c=0;c<2;c++){if(rnd(i*11+r*3+c)>.45){const wx=x+8+c*(w-22),wy=top+8+r*16;if(wy+9<92)out+=`<rect class="win" style="animation-delay:${(rnd(i+r+c)*6).toFixed(1)}s" x="${wx}" y="${wy}" width="6" height="9" rx="1" fill="${rnd(i+r*c)>.8?'#ff7a5c':'#f5b83d'}"/>`}}
+  out+=`<polygon points="${roof}" fill="#111113"/><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#111113"/><rect x="${x}" y="${top}" width="2" height="${h}" fill="#3a3c40"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<2;c++){if(rnd(i*11+r*3+c)>.45){const wx=x+8+c*(w-22),wy=top+8+r*16;if(wy+9<92)out+=`<rect class="win" style="animation-delay:${(rnd(i+r+c)*6).toFixed(1)}s" x="${wx}" y="${wy}" width="6" height="9" rx="1" fill="${rnd(i+r*c)>.8?'#8e939b':'#d9dce1'}"/>`}}
   x+=w+2;i++}
- sky.innerHTML=`<rect x="0" y="88" width="1200" height="4" fill="#0c1a2b"/>`+out;
+ sky.innerHTML=`<rect x="0" y="88" width="1200" height="4" fill="#000"/>`+out;
 }
 
 // Legend + chips
