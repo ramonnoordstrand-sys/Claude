@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amsterdam This Month</title>
+<meta name="claude:search" content="An events calendar for Amsterdam from 9 December 2026 to 9 January 2027: light festival, Christmas markets, concerts, ballet, museum exhibitions, football and New Year's Eve. Click a day in the month grid to see what is on, filter by category, search, and see long-running events on a timeline. Dark canal-night look with a lit skyline of gabled houses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, a local friend's winter guide — confident, not touristy.
+   IDEA: a canal at night during the Light Festival — the calendar glows like lit windows.
+   PICTURE: the month grid itself, cells lit by event dots, under a gabled skyline strip.
+   COLOUR and TYPE: canal-night ink #0c1a2b, lamp amber #f5b83d, Amsterdam red #e2231a; Fraunces + Inter.
+   LAYOUT: header + skyline, grid beside a "running all month" timeline, then filters and the day-by-day agenda. */
+:root{color-scheme:dark;--bg:#0c1a2b;--bg2:#12243a;--bg3:#1a3150;--ink:#eef2f7;--mute:#9fb0c6;--line:#24405f;--amber:#f5b83d;--red:#e2231a;
+ --c-light:#f5b83d;--c-xmas:#ff5a4e;--c-music:#b79cff;--c-stage:#ff8fc8;--c-art:#5fc8ff;--c-sport:#5fd38d;--c-day:#e8e3d6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+.mute{color:var(--mute)}
+header.band{padding-bottom:0;background:linear-gradient(#081322,var(--bg))}
+.lede{max-width:62ch;margin:10px 0 18px;color:var(--mute);font-size:17px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:8px}
+.kpi b{display:block;font:700 28px/1 Fraunces,serif;color:var(--amber)}.kpi span{font-size:13px;color:var(--mute)}
+.sky{display:block;width:100%;height:92px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--mute);text-align:center;padding-bottom:2px}
+.day{appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:64px;padding:6px;text-align:left;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:4px;position:relative;transition:background .15s}
+.day:hover{background:var(--bg3)}.day:focus-visible,.chip:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.day .n{font-weight:600;font-size:15px}.day .m{font-size:13px;color:var(--mute);margin-left:4px;font-weight:400}
+.day.out{opacity:.35;cursor:default}.day.sel{background:var(--bg3);border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.day.today .n{color:var(--bg);background:var(--amber);border-radius:6px;padding:0 6px}
+.day.hot::after{content:"";position:absolute;inset:-1px;border-radius:10px;box-shadow:0 0 18px -6px var(--amber);pointer-events:none}
+.dots{display:flex;flex-wrap:wrap;gap:3px}.dot{width:8px;height:8px;border-radius:50%}
+.calhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.gantt{display:grid;gap:9px}
+.gr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.gr .lab{line-height:1.25}.gr .lab small{display:block;color:var(--mute);font-size:13px}
+.track{position:relative;height:14px;background:var(--bg);border-radius:7px}
+.bar{position:absolute;top:0;bottom:0;border-radius:7px;opacity:.9}
+.bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0}.bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0}
+.tline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.8}
+.gaxis{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.gaxis div:last-child{display:flex;justify-content:space-between}
+@media(max-width:520px){.gr,.gaxis{grid-template-columns:minmax(0,1fr)}.gaxis div:first-child{display:none}.day{min-height:52px;padding:4px}.day .m{display:none}.dot{width:6px;height:6px}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.chip{appearance:none;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=false]{opacity:.45}.chip i{width:9px;height:9px;border-radius:50%}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 200px;max-width:320px}
+.status{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.clear{appearance:none;font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--amber);background:none;color:var(--amber);cursor:pointer}
+.dayblock{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.dayblock .dt{font-family:Fraunces,serif;line-height:1.1}.dt b{display:block;font-size:34px}.dt span{font-size:14px;color:var(--mute);font-family:Inter,sans-serif}
+.ev{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:12px;padding:8px 0}
+.ev .tm{font-weight:600;white-space:nowrap;color:var(--amber);font-size:15px;padding-top:1px}
+.ev h3{font-size:19px;font-weight:500;display:inline}
+.ev p{margin:2px 0 0;color:var(--mute);font-size:15px;max-width:68ch}
+.tag{display:inline-block;font-size:13px;padding:1px 9px;border-radius:10px;margin-left:8px;vertical-align:2px;border:1px solid currentColor;white-space:nowrap}
+.ev a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}.ev a:hover{text-decoration-color:var(--amber)}
+@media(max-width:600px){.dayblock{grid-template-columns:minmax(0,1fr);gap:6px}.dt b{display:inline;font-size:26px;margin-right:8px}}
+.empty{padding:30px 0;color:var(--mute)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}footer a{color:var(--mute)}
+footer ul{columns:2 260px;padding-left:18px}
+@media(prefers-reduced-motion:no-preference){.win{animation:flick 6s ease-in-out infinite}}
+@keyframes flick{50%{opacity:.55}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Amsterdam lights up: what's on, 9 Dec – 9 Jan</h1>
+  <p class="lede">The Light Festival on the canals, Christmas on Museumplein, Kusama's last weeks at the Stedelijk, the Nutcracker, André Rieu and a fireworks-free New Year on Museumplein. Pick a day below or browse the whole month.</p>
+  <div class="kpis" id="kpis"></div>
+ </div>
+ <svg class="sky" id="sky" viewBox="0 0 1200 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+</header>
+
+<main class="band">
+ <div class="wrap grid2">
+  <section class="panel" aria-labelledby="calh">
+   <div class="calhead"><h2 id="calh" style="margin:0">Month at a glance</h2><span class="mute" style="font-size:14px">Dots = one-off events. Glow = big night.</span></div>
+   <div class="cal" id="cal"></div>
+   <div class="legend" id="legend"></div>
+  </section>
+  <section class="panel" aria-labelledby="runh">
+   <h2 id="runh">Running all month</h2>
+   <div class="gantt" id="gantt"></div>
+  </section>
+ </div>
+
+ <div class="wrap" style="margin-top:40px">
+  <h2>Day by day</h2>
+  <div class="tools" id="chips"></div>
+  <div class="tools"><input type="search" id="q" placeholder="Search events or venues" aria-label="Search events or venues"><button class="chip" id="free" aria-pressed="false">Free only</button></div>
+  <div class="status"><span class="mute" id="count"></span><button class="clear" id="all" hidden>Show the whole month</button></div>
+  <div id="agenda"></div>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p><b style="color:var(--ink)">Check before you go.</b> Compiled on 9 December 2026 from organiser and listing sites; some dates and times are still provisional, and event listings sometimes disagree. On New Year's Eve, trams and metro stop around 20:00 and Centraal closes for the evening.</p>
+  <ul>
+   <li><a href="https://amsterdamlightfestival.com/en/dates-hours">Amsterdam Light Festival – dates &amp; hours</a></li>
+   <li><a href="https://www.iamsterdam.com/en/whats-on/christmas-markets">I amsterdam – Christmas markets</a></li>
+   <li><a href="https://www.iamsterdam.com/en/whats-on/new-years-eve-tips">I amsterdam – New Year's Eve tips</a></li>
+   <li><a href="https://www.afaslive.nl/agenda">AFAS Live agenda</a></li>
+   <li><a href="https://english.ajax.nl/articles/vriendenloterij-eredivisie-fixtures-confirmed-through-january-2027/">Ajax fixtures through January 2027</a></li>
+   <li><a href="https://press.andrerieu.com/upcoming-concerts/">André Rieu upcoming concerts</a></li>
+   <li><a href="https://www.amsterdamtips.com/whats-on-amsterdam-december">AmsterdamTips – December</a></li>
+   <li><a href="https://www.amsterdamtips.com/whats-on-amsterdam-january">AmsterdamTips – January</a></li>
+   <li><a href="https://evenitto.com/nl/en/blog/amsterdam-december-2026">Evenitto – December week by week</a></li>
+   <li><a href="https://www.musa.guide/en/discover/amsterdam/exhibitions/december-2026">Musa – exhibitions December 2026</a></li>
+   <li><a href="https://www.visitart.lt/cities/amsterdam/art-exhibitions-winter-2026-2027">Art exhibitions winter 2026–27</a></li>
+   <li><a href="https://fullsuitcase.com/amsterdam-christmas/">Amsterdam at Christmas 2026</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const CATS={light:['Lights & festivals','var(--c-light)'],xmas:['Christmas & markets','var(--c-xmas)'],music:['Music','var(--c-music)'],stage:['Stage & comedy','var(--c-stage)'],art:['Exhibitions','var(--c-art)'],sport:['Sport','var(--c-sport)'],day:['Holidays & NYE','var(--c-day)']};
+// s=start, e=end (ongoing), tm=time, v=venue, n=note, f=free, h=highlight, u=link
+const EV=[
+{t:'Amsterdam Light Festival (15th edition)',c:'light',s:'2026-11-26',e:'2027-01-17',tm:'16:30–23:00',v:'Canals & Plantage',n:'Light artworks along a new route; walk it free or see it from a canal boat. Closes 21:00 on 31 Dec.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
+{t:'Christmas Village Museumplein',c:'xmas',s:'2026-12-03',e:'2026-12-27',tm:'12:00–21:00',v:'Museumplein',n:'About fifty wooden chalets in front of the Rijksmuseum: gifts, mulled wine, hot chocolate.',f:1,h:1},
+{t:'Ice rink Museumplein',c:'xmas',s:'2026-11-20',e:'2027-01-16',v:'Museumplein',n:'Skating between the Rijksmuseum and the Concertgebouw; closing date varies by listing.',u:'https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/ice-rink-at-museumplein'},
+{t:'Amsterdam Winter Paradise',c:'xmas',s:'2026-12-17',e:'2027-01-02',v:'RAI Amsterdam',n:'Indoor winter fair with skating, après-ski and fairground rides. Closed 31 Dec.',u:'https://www.inyourpocket.com/netherlands/amsterdam/events/amsterdam-winter-paradise'},
+{t:'The Nutcracker and the Mouse King',c:'stage',s:'2026-12-09',e:'2027-01-02',v:'Nationale Opera & Ballet',n:'Dutch National Ballet’s holiday classic, set in 19th-century Amsterdam.',h:1},
+{t:'Wereldkerstcircus (40th edition)',c:'stage',s:'2026-12-16',e:'2027-01-04',v:'Koninklijk Theater Carré',n:'The World Christmas Circus celebrates its 40th year. End date approximate.'},
+{t:'Holiday on Ice: Cinema of Dreams',c:'stage',s:'2026-12-23',e:'2026-12-27',v:'RAI Amsterdam',n:'Family ice show.'},
+{t:'Yayoi Kusama: Retrospective',c:'art',s:'2026-09-12',e:'2027-01-17',v:'Stedelijk Museum',n:'Her largest Dutch retrospective, 300+ works. Book a time slot.',h:1},
+{t:'Adam Pendleton: Some Wild Kind of Language',c:'art',s:'2026-09-12',e:'2027-01-17',v:'Stedelijk Museum'},
+{t:'Willem de Kooning at Work',c:'art',s:'2026-10-09',e:'2027-01-17',v:'Rijksmuseum',n:'About 120 drawings, paintings and sculptures.'},
+{t:'Whistler: Dandy and Disruptor',c:'art',s:'2026-10-16',e:'2027-01-10',v:'Van Gogh Museum',n:'Retrospective of James McNeill Whistler.'},
+{t:'Yoshitoshi: Master of the Moon',c:'art',s:'2026-10-01',e:'2027-01-04',v:'Van Gogh Museum',n:'Woodblock print series.'},
+
+{t:'Nacht van de Nederpop XXL',c:'music',s:'2026-12-10',v:'AFAS Live',n:'Dutch pop classics night. Sold out.',u:'https://www.afaslive.nl/agenda'},
+{t:'Light Night',c:'light',s:'2026-12-12',tm:'evening',v:'Light Festival route',n:'Special evening programme along the festival route.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
+{t:'Jimmy Carr – Laughs Funny',c:'stage',s:'2026-12-13',tm:'19:00',v:'RAI Theater',n:'Stand-up.'},
+{t:'Ajax – SC Cambuur',c:'sport',s:'2026-12-13',tm:'20:00',v:'Johan Cruijff ArenA',n:'Eredivisie.',u:'https://english.ajax.nl/articles/vriendenloterij-eredivisie-fixtures-confirmed-through-january-2027/'},
+{t:'Jagged Edge Live + Band',c:'music',s:'2026-12-15',v:'AFAS Live',n:'R&B.'},
+{t:'Christmas Classics at the Movies',c:'music',s:'2026-12-18',v:'Concertgebouw',n:'Film-music Christmas concert.'},
+{t:'Light Night',c:'light',s:'2026-12-19',tm:'evening',v:'Light Festival route',n:'The second special evening of December.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
+{t:'Celebrate Christmas: Wishful Singing & VOCES8 Scholars',c:'music',s:'2026-12-19',v:'Concertgebouw',n:'A cappella carols.'},
+{t:'Holiday Concert – Netherlands Philharmonic',c:'music',s:'2026-12-19',v:'Concertgebouw',n:'Also on 21 December.'},
+{t:'Freek Vonk Live',c:'stage',s:'2026-12-19',v:'AFAS Live',n:'The biologist’s wildlife show.'},
+{t:'Christmas school holidays begin',c:'day',s:'2026-12-19',n:'Through Sunday 3 January: expect busy museums.'},
+{t:'Funky Xmas Market',c:'xmas',s:'2026-12-20',tm:'12:00–18:00',v:'Westergas',n:'Christmas edition of the Sunday Market: design, art and street food. Free entry.',f:1,h:1},
+{t:'Holiday Concert – Netherlands Philharmonic',c:'music',s:'2026-12-21',v:'Concertgebouw',n:'Second performance.'},
+{t:'Kerstavond in Het Concertgebouw',c:'music',s:'2026-12-24',v:'Concertgebouw',n:'Christmas Eve concert.'},
+{t:'Christmas Day (Eerste Kerstdag)',c:'day',s:'2026-12-25',n:'Many shops shut; museums mostly open.'},
+{t:'Boxing Day (Tweede Kerstdag)',c:'day',s:'2026-12-26',n:'Public holiday; shops mostly open.'},
+{t:'Electric Fireworks on Museumplein',c:'day',s:'2026-12-31',tm:'late',v:'Museumplein & Sloterplas',n:'Free light-and-laser show instead of fireworks, plus a Junior edition earlier and a DJ until 00:30. Public transport stops around 20:00.',f:1,h:1,u:'https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/electric-fireworks'},
+{t:'New Year’s Dive (Nieuwjaarsduik)',c:'day',s:'2027-01-01',tm:'noon',n:'Plunge into icy water at Sloterplas or IJburg; location to be confirmed.',f:1},
+{t:'Awakenings New Year’s by Day',c:'music',s:'2027-01-01',n:'Techno daytime rave.'},
+{t:'Mahsun Kırmızıgül',c:'music',s:'2027-01-01',v:'AFAS Live'},
+{t:'Sunday Market',c:'xmas',s:'2027-01-03',tm:'12:00–18:00',v:'Westergas',n:'First monthly design market of the year.',f:1},
+{t:'André Rieu',c:'music',s:'2027-01-08',v:'Ziggo Dome',n:'The Johann Strauss Orchestra; second show on 9 January.',h:1,u:'https://press.andrerieu.com/upcoming-concerts/'},
+{t:'André Rieu',c:'music',s:'2027-01-09',v:'Ziggo Dome',n:'Second night.',u:'https://press.andrerieu.com/upcoming-concerts/'},
+];
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W0=P('2026-12-09'),W1=P('2027-01-09'),DAY=864e5,SPAN=Math.round((W1-W0)/DAY)+1;
+EV.forEach(e=>{e.S=P(e.s);e.E=e.e?P(e.e):e.S;e.multi=!!e.e});
+const now=new Date();const TODAY=K(now);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
+
+let st={cats:Object.keys(CATS),q:'',free:false,day:null};
+try{const sv=JSON.parse(localStorage.getItem('ams-ev')||'null');if(sv&&Array.isArray(sv.cats))st.cats=sv.cats.filter(c=>CATS[c]),st.free=!!sv.free}catch(e){}
+const save=()=>{try{localStorage.setItem('ams-ev',JSON.stringify({cats:st.cats,free:st.free}))}catch(e){}};
+
+const singles=EV.filter(e=>!e.multi), runs=EV.filter(e=>e.multi);
+const inWin=d=>d>=W0&&d<=W1;
+
+// KPIs
+document.getElementById('kpis').innerHTML=[
+ [singles.filter(e=>inWin(e.S)).length,'one-off events'],
+ [runs.length,'shows & exhibitions running'],
+ [EV.filter(e=>e.f).length,'free to attend'],
+ ['16:30','Light Festival switches on nightly']
+].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+// Skyline of gabled canal houses with lit windows
+{
+ const sky=document.getElementById('sky');let x=0,i=0,out='';const rnd=n=>{let t=Math.sin(n*99.13)*43758.5;return t-Math.floor(t)};
+ while(x<1200){const w=34+Math.floor(rnd(i)*26),h=46+Math.floor(rnd(i+7)*38),top=92-h,g=Math.floor(rnd(i+3)*3);
+  const roof=g===0?`${x},${top} ${x+w/2},${top-14} ${x+w},${top}`:g===1?`${x+4},${top} ${x+4},${top-8} ${x+w/2-6},${top-8} ${x+w/2-6},${top-16} ${x+w/2+6},${top-16} ${x+w/2+6},${top-8} ${x+w-4},${top-8} ${x+w-4},${top}`:`${x+6},${top} ${x+w/2-4},${top-14} ${x+w/2+4},${top-14} ${x+w-6},${top}`;
+  out+=`<polygon points="${roof}" fill="#081322"/><rect x="${x}" y="${top}" width="${w}" height="${h}" fill="#081322"/><rect x="${x}" y="${top}" width="2" height="${h}" fill="#1d3554"/>`;
+  for(let r=0;r<3;r++)for(let c=0;c<2;c++){if(rnd(i*11+r*3+c)>.45){const wx=x+8+c*(w-22),wy=top+8+r*16;if(wy+9<92)out+=`<rect class="win" style="animation-delay:${(rnd(i+r+c)*6).toFixed(1)}s" x="${wx}" y="${wy}" width="6" height="9" rx="1" fill="${rnd(i+r*c)>.8?'#ff7a5c':'#f5b83d'}"/>`}}
+  x+=w+2;i++}
+ sky.innerHTML=`<rect x="0" y="88" width="1200" height="4" fill="#0c1a2b"/>`+out;
+}
+
+// Legend + chips
+document.getElementById('legend').innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+const chips=document.getElementById('chips');
+const drawChips=()=>{chips.innerHTML=Object.entries(CATS).map(([k,[n,c]])=>`<button class="chip" data-c="${k}" aria-pressed="${st.cats.includes(k)}"><i style="background:${c}"></i>${esc(n)}</button>`).join('');document.getElementById('free').setAttribute('aria-pressed',st.free)};
+chips.addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;const c=b.dataset.c;
+ if(st.cats.length===Object.keys(CATS).length)st.cats=[c];else st.cats=st.cats.includes(c)?st.cats.filter(x=>x!==c):[...st.cats,c];
+ if(!st.cats.length)st.cats=Object.keys(CATS);save();render()});
+document.getElementById('free').addEventListener('click',()=>{st.free=!st.free;save();render()});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
+document.getElementById('all').addEventListener('click',()=>{st.day=null;render()});
+
+const pass=e=>st.cats.includes(e.c)&&(!st.free||e.f)&&(!st.q||(e.t+' '+(e.v||'')+' '+(e.n||'')).toLowerCase().includes(st.q));
+
+// Calendar: Mon 7 Dec 2026 to Sun 10 Jan 2027
+const cal=document.getElementById('cal');
+const drawCal=()=>{let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
+ for(let d=P('2026-12-07');d<=P('2027-01-10');d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+  const k=K(d),inw=inWin(d),es=singles.filter(e=>e.s===k&&pass(e)),hot=es.some(e=>e.h);
+  const m=d.getDate()===1||K(d)==='2026-12-07'?`<span class="m">${MON[d.getMonth()]}</span>`:'';
+  h+=`<button class="day${inw?'':' out'}${st.day===k?' sel':''}${k===TODAY?' today':''}${hot&&inw?' hot':''}" data-d="${k}" ${inw?'':'disabled'} aria-label="${fmt(d)}, ${es.length} events"><span><span class="n">${d.getDate()}</span>${m}</span><span class="dots">${es.map(e=>`<span class="dot" style="background:${CATS[e.c][1]}"></span>`).join('')}</span></button>`}
+ cal.innerHTML=h};
+cal.addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b||b.disabled)return;st.day=st.day===b.dataset.d?null:b.dataset.d;render();document.getElementById('agenda').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+
+// Gantt
+const drawGantt=()=>{const list=runs.filter(pass).sort((a,b)=>a.E-b.E);
+ const tpos=(P(TODAY)-W0)/DAY/SPAN*100;const tl=P(TODAY)>=W0&&P(TODAY)<=W1?`<span class="tline" style="left:${tpos.toFixed(2)}%" title="Today"></span>`:'';
+ document.getElementById('gantt').innerHTML=(list.length?list.map(e=>{const a=Math.max(0,(e.S-W0)/DAY),b=Math.min(SPAN,(e.E-W0)/DAY+1);
+  return `<div class="gr"><div class="lab">${esc(e.t)}<small>${esc(e.v)} · until ${fmt(e.E)}</small></div><div class="track"><span class="bar${e.S<W0?' cont-l':''}${e.E>W1?' cont-r':''}" style="left:${(a/SPAN*100).toFixed(2)}%;width:${((b-a)/SPAN*100).toFixed(2)}%;background:${CATS[e.c][1]}"></span>${tl}</div></div>`}).join(''):'<p class="mute">Nothing matches these filters.</p>')
+  +`<div class="gaxis"><div></div><div><span>9 Dec</span><span>25 Dec</span><span>9 Jan</span></div></div>`};
+
+// Agenda
+const evHTML=e=>`<div class="ev"><div class="tm">${esc(e.tm||'')}</div><div>${e.u?`<a href="${esc(e.u)}"><h3>${esc(e.t)}</h3></a>`:`<h3>${esc(e.t)}</h3>`}<span class="tag" style="color:${CATS[e.c][1]}">${esc(CATS[e.c][0])}</span>${e.f?'<span class="tag" style="color:var(--c-sport)">Free</span>':''}<p>${esc([e.v,e.multi?`${fmt(e.S)} – ${fmt(e.E)}`:'',e.n].filter(Boolean).join(' · '))}</p></div></div>`;
+const drawAgenda=()=>{const ag=document.getElementById('agenda');let days=[];
+ if(st.day){const d=P(st.day);const one=singles.filter(e=>e.s===st.day&&pass(e)),on=runs.filter(e=>e.S<=d&&e.E>=d&&pass(e));
+  days=[[st.day,one,on]]}
+ else{const ks=[...new Set(singles.filter(e=>inWin(e.S)&&pass(e)).map(e=>e.s))].sort();days=ks.map(k=>[k,singles.filter(e=>e.s===k&&pass(e)),[]])}
+ const n=days.reduce((s,[,a,b])=>s+a.length+b.length,0);
+ document.getElementById('count').textContent=st.day?`${fmt(P(st.day))}: ${n} thing${n===1?'':'s'} to do`:`${n} one-off events this month · long runs are in the timeline above`;
+ document.getElementById('all').hidden=!st.day;
+ ag.innerHTML=n?days.map(([k,a,b])=>{const d=P(k);return `<div class="dayblock"><div class="dt"><b>${d.getDate()} ${MON[d.getMonth()]}</b><span>${WD[d.getDay()]}${k===TODAY?' · today':''}</span></div><div>${a.map(evHTML).join('')}${b.length?`<p class="mute" style="margin:10px 0 0;font-size:14px">Also on this day</p>`+b.map(evHTML).join(''):''}</div></div>`}).join(''):'<p class="empty">Nothing matches. Try another category or clear the search.</p>'};
+
+const render=()=>{drawChips();drawCal();drawGantt();drawAgenda()};
+render();
+}
+</script>
+</body>
+</html>
