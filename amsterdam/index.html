@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Amsterdam This Month</title>
-<meta name="claude:search" content="An events calendar for Amsterdam from 9 December 2026 to 9 January 2027: light festival, Christmas markets, concerts, ballet, museum exhibitions, football and New Year's Eve. Click a day in the month grid to see what is on, filter by category, search, and see long-running events on a timeline. Dark canal-night look with a lit skyline of gabled houses.">
+<meta name="claude:search" content="An events calendar for Amsterdam from 9 December 2026 to 9 January 2027: light festival, Christmas markets, restaurant openings and festive menus, club nights, concerts, ballet, museum exhibitions, football and New Year's Eve. Click a day in the month grid to see what is on, filter by category, search, and see long-running events on a timeline. Dark canal-night look with a lit skyline of gabled houses.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
    COLOUR and TYPE: canal-night ink #0c1a2b, lamp amber #f5b83d, Amsterdam red #e2231a; Fraunces + Inter.
    LAYOUT: header + skyline, grid beside a "running all month" timeline, then filters and the day-by-day agenda. */
 :root{color-scheme:dark;--bg:#0c1a2b;--bg2:#12243a;--bg3:#1a3150;--ink:#eef2f7;--mute:#9fb0c6;--line:#24405f;--amber:#f5b83d;--red:#e2231a;
- --c-light:#f5b83d;--c-xmas:#ff5a4e;--c-music:#b79cff;--c-stage:#ff8fc8;--c-art:#5fc8ff;--c-sport:#5fd38d;--c-day:#e8e3d6}
+ --c-light:#f5b83d;--c-xmas:#ff5a4e;--c-music:#b79cff;--c-stage:#ff8fc8;--c-art:#6aa8ff;--c-sport:#9bd45f;--c-day:#e8e3d6;--c-food:#ff9f5a;--c-night:#35e0c8}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -79,7 +79,7 @@ footer ul{columns:2 260px;padding-left:18px}
 <header class="band">
  <div class="wrap">
   <h1>Amsterdam lights up: what's on, 9 Dec – 9 Jan</h1>
-  <p class="lede">The Light Festival on the canals, Christmas on Museumplein, Kusama's last weeks at the Stedelijk, the Nutcracker, André Rieu and a fireworks-free New Year on Museumplein. Pick a day below or browse the whole month.</p>
+  <p class="lede">The Light Festival on the canals, Christmas on Museumplein, Kusama's last weeks at the Stedelijk, new tables from top chefs, Sven Väth at Lofi and a fireworks-free New Year on Museumplein. Pick a day below or browse the whole month.</p>
   <div class="kpis" id="kpis"></div>
  </div>
  <svg class="sky" id="sky" viewBox="0 0 1200 92" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -122,6 +122,11 @@ footer ul{columns:2 260px;padding-left:18px}
    <li><a href="https://evenitto.com/nl/en/blog/amsterdam-december-2026">Evenitto – December week by week</a></li>
    <li><a href="https://www.musa.guide/en/discover/amsterdam/exhibitions/december-2026">Musa – exhibitions December 2026</a></li>
    <li><a href="https://www.visitart.lt/cities/amsterdam/art-exhibitions-winter-2026-2027">Art exhibitions winter 2026–27</a></li>
+   <li><a href="https://www.iamsterdam.com/en/whats-on/new-in-town">I amsterdam – New restaurants, bars and cafés</a></li>
+   <li><a href="https://www.amsterdamfoodie.nl/amsterdam-food-guide/christmas-in-amsterdam/">Amsterdam Foodie – Christmas 2026</a></li>
+   <li><a href="https://www.technoairlines.com/events/amsterdam/2026-12">Techno Airlines – December club events</a></li>
+   <li><a href="https://www.melkweg.nl/en/agenda/">Melkweg agenda</a></li>
+   <li><a href="https://www.djguide.nl/events.p/oud-en-nieuw?language=en">DJGuide – New Year's Eve parties</a></li>
    <li><a href="https://fullsuitcase.com/amsterdam-christmas/">Amsterdam at Christmas 2026</a></li>
   </ul>
  </div>
@@ -129,7 +134,7 @@ footer ul{columns:2 260px;padding-left:18px}
 
 <script>
 {
-const CATS={light:['Lights & festivals','var(--c-light)'],xmas:['Christmas & markets','var(--c-xmas)'],music:['Music','var(--c-music)'],stage:['Stage & comedy','var(--c-stage)'],art:['Exhibitions','var(--c-art)'],sport:['Sport','var(--c-sport)'],day:['Holidays & NYE','var(--c-day)']};
+const CATS={light:['Lights & festivals','var(--c-light)'],xmas:['Christmas & markets','var(--c-xmas)'],music:['Music','var(--c-music)'],stage:['Stage & comedy','var(--c-stage)'],art:['Exhibitions','var(--c-art)'],food:['Restaurants & food','var(--c-food)'],night:['Nightlife','var(--c-night)'],sport:['Sport','var(--c-sport)'],day:['Holidays & NYE','var(--c-day)']};
 // s=start, e=end (ongoing), tm=time, v=venue, n=note, f=free, h=highlight, u=link
 const EV=[
 {t:'Amsterdam Light Festival (15th edition)',c:'light',s:'2026-11-26',e:'2027-01-17',tm:'16:30–23:00',v:'Canals & Plantage',n:'Light artworks along a new route; walk it free or see it from a canal boat. Closes 21:00 on 31 Dec.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
@@ -143,8 +148,20 @@ const EV=[
 {t:'Adam Pendleton: Some Wild Kind of Language',c:'art',s:'2026-09-12',e:'2027-01-17',v:'Stedelijk Museum'},
 {t:'Willem de Kooning at Work',c:'art',s:'2026-10-09',e:'2027-01-17',v:'Rijksmuseum',n:'About 120 drawings, paintings and sculptures.'},
 {t:'Whistler: Dandy and Disruptor',c:'art',s:'2026-10-16',e:'2027-01-10',v:'Van Gogh Museum',n:'Retrospective of James McNeill Whistler.'},
+{t:'Restaurant Motief – preview dinners',c:'food',s:'2026-12-04',e:'2026-12-19',tm:'Fri & Sat',v:'Van Gendt Hallen',n:'New restaurant by Bram de Kanter (ex-De Kas); preview dinners on Friday and Saturday evenings before the official opening.',h:1,u:'https://www.iamsterdam.com/en/whats-on/new-in-town'},
+{t:'ARCA festive Portuguese feast',c:'food',s:'2026-12-03',e:'2026-12-30',v:'ARCA, art\u2019otel (Prins Hendrikkade 33)',n:'Sharing Christmas menu, \u20ac102 pp, including Christmas Eve.',u:'https://arcaamsterdam.com/festivities/'},
+{t:'Wilde Zwijnen Christmas menu',c:'food',s:'2026-12-21',e:'2026-12-27',v:'Wilde Zwijnen, Oost',n:'Five-course chef\u2019s menu, \u20ac75 pp. Closed on Christmas Day.',u:'https://www.amsterdamfoodie.nl/amsterdam-food-guide/christmas-in-amsterdam/'},
+{t:'Christmas at Oriole Garden Bistro',c:'food',s:'2026-12-24',e:'2026-12-26',v:'Sofitel Legend The Grand',n:'Christmas Eve dinner, plus lunch and dinner on 25 and 26 Dec. Four or five courses from \u20ac125 pp, with champagne.',u:'https://www.oriolebistro.nl/festiveseason/?lang=en'},
 {t:'Yoshitoshi: Master of the Moon',c:'art',s:'2026-10-01',e:'2027-01-04',v:'Van Gogh Museum',n:'Woodblock print series.'},
 
+{t:'Jules reopens',c:'food',s:'2026-12-09',v:'Valeriusplein',n:'Neighbourhood restaurant reopens with chef \u00c1lvaro Luengo (ex-RIJKS, WILS, Flore) in the kitchen.',u:'https://www.iamsterdam.com/en/whats-on/new-in-town'},
+{t:'The Gym by Sidney Schutte opens',c:'food',s:'2026-12-10',v:'The College Hotel',n:'Two-Michelin-star chef cooks \u00e0 la carte in a converted school gymnasium. Planned opening date.',h:1,u:'https://www.iamsterdam.com/en/whats-on/new-in-town'},
+{t:'Amsterdam Techno Sessions',c:'night',s:'2026-12-10',tm:'23:00',v:'Club John Doe',n:'Weekly techno night, every Thursday.',u:'https://www.technoairlines.com/events/amsterdam/2026-12'},
+{t:'Sven V\u00e4th (3-hour set)',c:'night',s:'2026-12-12',tm:'15:00–22:00',v:'Lofi',n:'Daytime session from the German techno icon.',h:1,u:'https://www.technoairlines.com/events/amsterdam/2026-12'},
+{t:'Herrensauna',c:'night',s:'2026-12-12',tm:'23:00–08:00',v:'Lofi',n:'The Berlin queer techno party, straight after V\u00e4th.',u:'https://www.technoairlines.com/events/amsterdam/2026-12'},
+{t:'Winter of Love festival',c:'night',s:'2026-12-12',tm:'13:00',v:'Thuishaven',n:'Indoor/outdoor winter day festival.',u:'https://technobeatscloud.com/en/events/december-2026/netherlands/amsterdam'},
+{t:'ANTS Amsterdam',c:'night',s:'2026-12-12',v:'Hemkade 48',n:'The Ushua\u00efa Ibiza party brand on tour; one of the month\u2019s biggest club nights.',u:'https://technobeatscloud.com/en/events/december-2026/netherlands/amsterdam'},
+{t:'Motion',c:'night',s:'2026-12-12',tm:'22:00–05:00',v:'Het Sieraad',u:'https://technobeatscloud.com/en/events/december-2026/netherlands/amsterdam'},
 {t:'Nacht van de Nederpop XXL',c:'music',s:'2026-12-10',v:'AFAS Live',n:'Dutch pop classics night. Sold out.',u:'https://www.afaslive.nl/agenda'},
 {t:'Light Night',c:'light',s:'2026-12-12',tm:'evening',v:'Light Festival route',n:'Special evening programme along the festival route.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
 {t:'Jimmy Carr – Laughs Funny',c:'stage',s:'2026-12-13',tm:'19:00',v:'RAI Theater',n:'Stand-up.'},
@@ -152,18 +169,26 @@ const EV=[
 {t:'Jagged Edge Live + Band',c:'music',s:'2026-12-15',v:'AFAS Live',n:'R&B.'},
 {t:'Christmas Classics at the Movies',c:'music',s:'2026-12-18',v:'Concertgebouw',n:'Film-music Christmas concert.'},
 {t:'Light Night',c:'light',s:'2026-12-19',tm:'evening',v:'Light Festival route',n:'The second special evening of December.',f:1,h:1,u:'https://amsterdamlightfestival.com/en/dates-hours'},
+{t:'\u00c2me – 8-hour set',c:'night',s:'2026-12-19',v:'Het Sieraad',n:'Innervisions co-founder returns for a long melodic house set.',h:1,u:'https://www.technoairlines.com/events/amsterdam/2026-12'},
 {t:'Celebrate Christmas: Wishful Singing & VOCES8 Scholars',c:'music',s:'2026-12-19',v:'Concertgebouw',n:'A cappella carols.'},
 {t:'Holiday Concert – Netherlands Philharmonic',c:'music',s:'2026-12-19',v:'Concertgebouw',n:'Also on 21 December.'},
 {t:'Freek Vonk Live',c:'stage',s:'2026-12-19',v:'AFAS Live',n:'The biologist’s wildlife show.'},
 {t:'Christmas school holidays begin',c:'day',s:'2026-12-19',n:'Through Sunday 3 January: expect busy museums.'},
+{t:'Pure Markt Wintermarkt',c:'food',s:'2026-12-20',tm:'11:00–17:00',v:'Park Frankendael',n:'Food-focused artisan winter market.',f:1,u:'https://www.yourlittleblackbook.me/en/kerstmarkten-amsterdam-2026/'},
 {t:'Funky Xmas Market',c:'xmas',s:'2026-12-20',tm:'12:00–18:00',v:'Westergas',n:'Christmas edition of the Sunday Market: design, art and street food. Free entry.',f:1,h:1},
 {t:'Holiday Concert – Netherlands Philharmonic',c:'music',s:'2026-12-21',v:'Concertgebouw',n:'Second performance.'},
 {t:'Kerstavond in Het Concertgebouw',c:'music',s:'2026-12-24',v:'Concertgebouw',n:'Christmas Eve concert.'},
+{t:'Insieme five-course Christmas dinner',c:'food',s:'2026-12-25',v:'Insieme, Scheldestraat',n:'\u20ac115 pp; also served on 31 December.',u:'https://www.insiemerestaurant.nl/festive-christmas-new-year-menu/'},
 {t:'Christmas Day (Eerste Kerstdag)',c:'day',s:'2026-12-25',n:'Many shops shut; museums mostly open.'},
 {t:'Boxing Day (Tweede Kerstdag)',c:'day',s:'2026-12-26',n:'Public holiday; shops mostly open.'},
 {t:'Electric Fireworks on Museumplein',c:'day',s:'2026-12-31',tm:'late',v:'Museumplein & Sloterplas',n:'Free light-and-laser show instead of fireworks, plus a Junior edition earlier and a DJ until 00:30. Public transport stops around 20:00.',f:1,h:1,u:'https://www.iamsterdam.com/en/whats-on/calendar/festivals/events/electric-fireworks'},
-{t:'New Year’s Dive (Nieuwjaarsduik)',c:'day',s:'2027-01-01',tm:'noon',n:'Plunge into icy water at Sloterplas or IJburg; location to be confirmed.',f:1},
-{t:'Awakenings New Year’s by Day',c:'music',s:'2027-01-01',n:'Techno daytime rave.'},
+{t:'ARCA \u201cThe Grand Finale\u201d',c:'food',s:'2026-12-31',tm:'evening',v:'ARCA, art\u2019otel',n:'NYE sharing menu: caviar, winter truffle, lobster rice, dry-aged beef. \u20ac190 pp.',u:'https://arcaamsterdam.com/festivities/'},
+{t:'NYE dinner & Wintergarden gala',c:'food',s:'2026-12-31',tm:'evening',v:'Grand Caf\u00e9 Krasnapolsky, Dam',n:'Five-course dinner in two sittings, then a gala in the Wintergarden and a party in the Tailor Bar.'},
+{t:'Encore New Year\u2019s Eve',c:'night',s:'2026-12-31',tm:'22:00–06:00',v:'Melkweg',n:'Three rooms: hip-hop & R&B, Afro/dancehall/amapiano, throwbacks. About \u20ac40.',h:1,u:'https://www.melkweg.nl/en/agenda/encore-new-years-eve-2026-31-12-2026/'},
+{t:'Paradiso NYE: We Love 80s + Stardust',c:'night',s:'2026-12-31',tm:'late',v:'Paradiso',n:'80s party in the main hall, 50s/60s BeatClub upstairs. About \u20ac45.'},
+{t:'Shelter NYE',c:'night',s:'2026-12-31',tm:'22:00',v:'Shelter, NDSM',n:'Underground techno under the A\u2019DAM Tower.',u:'https://www.djguide.nl/events.p/oud-en-nieuw?language=en'},
+{t:'New Year\u2019s Dive (Nieuwjaarsduik)',c:'day',s:'2027-01-01',tm:'noon',n:'Plunge into icy water at Sloterplas or IJburg; location to be confirmed.',f:1},
+{t:'Awakenings New Year\u2019s Day',c:'night',s:'2027-01-01',n:'The big techno New Year\u2019s Day party. Lineup and venue still to be confirmed (Gashouder is under renovation).'},
 {t:'Mahsun Kırmızıgül',c:'music',s:'2027-01-01',v:'AFAS Live'},
 {t:'Sunday Market',c:'xmas',s:'2027-01-03',tm:'12:00–18:00',v:'Westergas',n:'First monthly design market of the year.',f:1},
 {t:'André Rieu',c:'music',s:'2027-01-08',v:'Ziggo Dome',n:'The Johann Strauss Orchestra; second show on 9 January.',h:1,u:'https://press.andrerieu.com/upcoming-concerts/'},
