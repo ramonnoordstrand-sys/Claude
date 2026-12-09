@@ -78,7 +78,7 @@ footer ul{columns:2 260px;padding-left:18px}
 <body>
 <header class="band">
  <div class="wrap">
-  <h1>Amsterdam lights up: what's on, 9 Dec – 9 Jan</h1>
+  <h1>Amsterdam lights up: what's on, <span id="rng">9 Dec – 9 Jan</span></h1>
   <p class="lede">The Light Festival on the canals, Christmas on Museumplein, Kusama's last weeks at the Stedelijk, new tables from top chefs, Sven Väth at Lofi and a fireworks-free New Year on Museumplein. Pick a day below or browse the whole month.</p>
   <div class="kpis" id="kpis"></div>
  </div>
@@ -109,7 +109,7 @@ footer ul{columns:2 260px;padding-left:18px}
 
 <footer class="band">
  <div class="wrap">
-  <p><b style="color:var(--ink)">Check before you go.</b> Compiled on 9 December 2026 from organiser and listing sites; some dates and times are still provisional, and event listings sometimes disagree. On New Year's Eve, trams and metro stop around 20:00 and Centraal closes for the evening.</p>
+  <p><b style="color:var(--ink)">Check before you go.</b> Compiled on <span id="upd">9 December 2026</span> from organiser and listing sites; some dates and times are still provisional, and event listings sometimes disagree. On New Year's Eve, trams and metro stop around 20:00 and Centraal closes for the evening.</p>
   <ul>
    <li><a href="https://amsterdamlightfestival.com/en/dates-hours">Amsterdam Light Festival – dates &amp; hours</a></li>
    <li><a href="https://www.iamsterdam.com/en/whats-on/christmas-markets">I amsterdam – Christmas markets</a></li>
@@ -201,12 +201,16 @@ const EV=[
 const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const W0=P('2026-12-09'),W1=P('2027-01-09'),DAY=864e5,SPAN=Math.round((W1-W0)/DAY)+1;
+// ROLLING WINDOW: the daily update sets these three dates (today, today + 31 days, today).
+const WSTART='2026-12-09',WEND='2027-01-09',UPDATED='2026-12-09';
+const W0=P(WSTART),W1=P(WEND),DAY=864e5,SPAN=Math.round((W1-W0)/DAY)+1;
 EV.forEach(e=>{e.S=P(e.s);e.E=e.e?P(e.e):e.S;e.multi=!!e.e});
 const now=new Date();const TODAY=K(now);
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const fmt=d=>d.getDate()+' '+MON[d.getMonth()];
+const FM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('rng').textContent=fmt(W0)+' – '+fmt(W1);{const u=P(UPDATED);document.getElementById('upd').textContent=u.getDate()+' '+FM[u.getMonth()]+' '+u.getFullYear()}
 
 let st={cats:Object.keys(CATS),q:'',free:false,day:null};
 try{const sv=JSON.parse(localStorage.getItem('ams-ev')||'null');if(sv&&Array.isArray(sv.cats))st.cats=sv.cats.filter(c=>CATS[c]),st.free=!!sv.free}catch(e){}
@@ -250,9 +254,10 @@ const pass=e=>st.cats.includes(e.c)&&(!st.free||e.f)&&(!st.q||(e.t+' '+(e.v||'')
 // Calendar: Mon 7 Dec 2026 to Sun 10 Jan 2027
 const cal=document.getElementById('cal');
 const drawCal=()=>{let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
- for(let d=P('2026-12-07');d<=P('2027-01-10');d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+ const C0=new Date(W0.getFullYear(),W0.getMonth(),W0.getDate()-((W0.getDay()+6)%7)),C1=new Date(W1.getFullYear(),W1.getMonth(),W1.getDate()+((7-W1.getDay())%7));
+ for(let d=new Date(C0);d<=C1;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
   const k=K(d),inw=inWin(d),es=singles.filter(e=>e.s===k&&pass(e)),hot=es.some(e=>e.h);
-  const m=d.getDate()===1||K(d)==='2026-12-07'?`<span class="m">${MON[d.getMonth()]}</span>`:'';
+  const m=d.getDate()===1||K(d)===K(C0)?`<span class="m">${MON[d.getMonth()]}</span>`:'';
   h+=`<button class="day${inw?'':' out'}${st.day===k?' sel':''}${k===TODAY?' today':''}${hot&&inw?' hot':''}" data-d="${k}" ${inw?'':'disabled'} aria-label="${fmt(d)}, ${es.length} events"><span><span class="n">${d.getDate()}</span>${m}</span><span class="dots">${es.map(e=>`<span class="dot" style="background:${CATS[e.c][1]}"></span>`).join('')}</span></button>`}
  cal.innerHTML=h};
 cal.addEventListener('click',ev=>{const b=ev.target.closest('.day');if(!b||b.disabled)return;st.day=st.day===b.dataset.d?null:b.dataset.d;render();document.getElementById('agenda').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
@@ -262,7 +267,7 @@ const drawGantt=()=>{const list=runs.filter(pass).sort((a,b)=>a.E-b.E);
  const tpos=(P(TODAY)-W0)/DAY/SPAN*100;const tl=P(TODAY)>=W0&&P(TODAY)<=W1?`<span class="tline" style="left:${tpos.toFixed(2)}%" title="Today"></span>`:'';
  document.getElementById('gantt').innerHTML=(list.length?list.map(e=>{const a=Math.max(0,(e.S-W0)/DAY),b=Math.min(SPAN,(e.E-W0)/DAY+1);
   return `<div class="gr"><div class="lab">${esc(e.t)}<small>${esc(e.v)} · until ${fmt(e.E)}</small></div><div class="track"><span class="bar${e.S<W0?' cont-l':''}${e.E>W1?' cont-r':''}" style="left:${(a/SPAN*100).toFixed(2)}%;width:${((b-a)/SPAN*100).toFixed(2)}%;background:${CATS[e.c][1]}"></span>${tl}</div></div>`}).join(''):'<p class="mute">Nothing matches these filters.</p>')
-  +`<div class="gaxis"><div></div><div><span>9 Dec</span><span>25 Dec</span><span>9 Jan</span></div></div>`};
+  +`<div class="gaxis"><div></div><div><span>${fmt(W0)}</span><span>${fmt(new Date(W0.getFullYear(),W0.getMonth(),W0.getDate()+Math.floor(SPAN/2)))}</span><span>${fmt(W1)}</span></div></div>`};
 
 // Agenda
 const evHTML=e=>`<div class="ev"><div class="tm">${esc(e.tm||'')}</div><div>${e.u?`<a href="${esc(e.u)}"><h3>${esc(e.t)}</h3></a>`:`<h3>${esc(e.t)}</h3>`}<span class="tag" style="color:${CATS[e.c][1]}">${esc(CATS[e.c][0])}</span>${e.f?'<span class="tag" style="color:var(--c-sport)">Free</span>':''}<p>${esc([e.v,e.multi?`${fmt(e.S)} – ${fmt(e.E)}`:'',e.n].filter(Boolean).join(' · '))}</p></div></div>`;
